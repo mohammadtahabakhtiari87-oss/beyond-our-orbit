@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050914">
+<meta name="description" content="Beyond Our Orbit — یک سفر سه‌بعدی تعاملی در منظومه شمسی">
+<title>Beyond Our Orbit — Solar System Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050914;--panel:rgba(8,17,34,.82);--line:rgba(160,198,255,.18);--muted:#9aabc5;--cyan:#83cfff;--white:#f4f8ff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:Vazirmatn,system-ui,sans-serif}
+#space{position:fixed;inset:0;touch-action:none;display:block}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,rgba(2,5,14,.32) 100%)}
+.topbar{position:fixed;z-index:5;top:env(safe-area-inset-top,10px);left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:15px 18px;pointer-events:none}
+.brand{direction:ltr;text-align:left;font:600 13px 'Space Grotesk';letter-spacing:2px;color:#dcecff;text-shadow:0 0 18px #65bfff66}
+.brand small{display:block;font:10px Vazirmatn;letter-spacing:1px;color:#8da7c8;margin-top:3px}
+.top-actions{display:flex;gap:8px;pointer-events:auto}
+.iconbtn,.pillbtn{border:1px solid var(--line);background:rgba(9,20,39,.7);color:#eaf4ff;backdrop-filter:blur(14px);border-radius:13px;min-width:42px;height:42px;padding:0 12px;font:500 12px Vazirmatn}
+.iconbtn:active,.pillbtn:active,.planet-chip:active{transform:scale(.97)}
+.hud{position:fixed;z-index:4;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:end;justify-content:space-between;gap:10px;pointer-events:none}
+.hudgroup{display:flex;gap:7px;flex-wrap:wrap;pointer-events:auto}
+.pillbtn{height:40px;border-radius:12px}
+.pillbtn.active{border-color:#75caff88;background:rgba(41,104,155,.34);color:#bde8ff}
+.hint{position:fixed;z-index:3;top:72px;left:50%;transform:translateX(-50%);padding:7px 12px;border:1px solid var(--line);border-radius:30px;background:#071326a8;color:#b5c6dc;font-size:11px;white-space:nowrap;backdrop-filter:blur(12px);pointer-events:none}
+.panel{position:fixed;z-index:8;top:0;bottom:0;right:0;width:min(390px,92vw);padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));background:linear-gradient(145deg,rgba(8,20,40,.96),rgba(4,10,23,.94));border-left:1px solid var(--line);backdrop-filter:blur(22px);overflow:auto;transform:translateX(105%);transition:transform .42s cubic-bezier(.2,.8,.2,1);direction:rtl}
+.panel.open{transform:translateX(0)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.close{border:1px solid var(--line);background:#10213a;color:white;border-radius:10px;width:36px;height:36px;font-size:19px}
+.kicker{font:11px 'Space Grotesk';letter-spacing:2px;color:var(--cyan);direction:ltr;text-align:right}
+.panel h2{margin:5px 0 0;font-size:27px;font-weight:600}
+.panel .latin{direction:ltr;text-align:right;color:#9eb4d0;font:13px 'Space Grotesk';letter-spacing:1.5px}
+.planet-art{height:150px;display:flex;align-items:center;justify-content:center;position:relative;margin:4px 0 14px}
+.planet-art:before{content:"";position:absolute;width:155px;height:155px;border-radius:50%;background:radial-gradient(circle,#6abfff20,transparent 68%)}
+.planet-art canvas{width:140px;height:140px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{border:1px solid var(--line);background:rgba(28,53,83,.26);padding:10px;border-radius:12px;min-width:0}
+.stat span{display:block;color:#9db1cb;font-size:10px;margin-bottom:4px}
+.stat b{font:500 13px 'Space Grotesk';direction:ltr;display:block;text-align:right;color:#e8f4ff;overflow-wrap:anywhere}
+.panel h3{font-size:13px;color:#bfe4ff;margin:18px 0 7px}
+.panel p,.panel li{font-size:12px;line-height:1.9;color:#c1cee0}
+.panel ul{padding-right:18px;margin:6px 0}
+.composition{font-size:12px;color:#b8c8dd;line-height:1.8}
+#intro{position:fixed;z-index:20;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 42%,rgba(16,54,94,.22),rgba(2,5,14,.83) 62%,#02040b)}
+.intro-inner{max-width:560px;animation:rise 1.5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow{font:11px 'Space Grotesk';letter-spacing:4px;color:#91cfff}
+.intro-title{direction:ltr;font:500 clamp(35px,8vw,66px)/1.05 'Space Grotesk';letter-spacing:-2px;margin:17px 0 13px;text-shadow:0 0 34px #56aaff55}
+.intro-sub{color:#b5c7df;font-size:13px;line-height:2;max-width:420px;margin:0 auto 25px}
+.start{border:1px solid #9bdcff88;background:linear-gradient(110deg,#174a72,#102a49);color:white;padding:14px 28px;border-radius:30px;font:600 12px 'Space Grotesk';letter-spacing:1.5px;box-shadow:0 0 32px #4baaff28}
+.start:active{transform:scale(.98)}
+.loader{height:2px;width:160px;background:#1a2c43;margin:28px auto 0;overflow:hidden;border-radius:4px}
+.loader i{display:block;width:40%;height:100%;background:#7acfff;animation:load 2s ease-in-out infinite}
+@keyframes load{from{transform:translateX(-150%)}to{transform:translateX(350%)}}
+#message{position:fixed;z-index:15;inset:0;background:rgba(2,5,14,.88);backdrop-filter:blur(18px);display:none;align-items:center;justify-content:center;padding:20px}
+#message.show{display:flex}
+.letter{max-width:520px;width:100%;padding:25px 22px;border:1px solid #9bdcff44;border-radius:22px;background:linear-gradient(145deg,#10213b,#070e1c);box-shadow:0 20px 90px #0009;text-align:center}
+.letter .kicker{ text-align:center}
+.letter h2{font:500 24px 'Space Grotesk';direction:ltr;letter-spacing:2px;margin:10px 0 18px}
+.letter p{font-size:13px;line-height:2.2;color:#dce8f7;white-space:pre-line}
+.letter .heart{font-size:22px;color:#ff9eb6}
+#toast{position:fixed;z-index:30;bottom:80px;left:50%;transform:translate(-50%,15px);opacity:0;transition:.3s;background:#12243c;border:1px solid var(--line);padding:9px 14px;border-radius:12px;font-size:11px;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#progress{position:fixed;z-index:12;left:50%;top:50%;transform:translate(-50%,-50%);color:#c9e8ff;font-size:12px;display:none;background:#071326dd;padding:12px 18px;border:1px solid var(--line);border-radius:12px}
+#progress.show{display:block}
+#voice{display:none}
+@media(min-width:700px){.panel{width:390px}.hint{top:82px}.hud{left:24px;right:24px;bottom:24px}.topbar{padding:22px 26px}}
+@media(max-height:650px){.panel{padding-top:12px}.planet-art{height:110px}.planet-art canvas{width:105px;height:105px}.planet-art:before{width:120px;height:120px}}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<canvas id="space"></canvas><div id="vignette"></div>
+<div class="topbar"><div class="brand">BEYOND OUR ORBIT<small>AN INTERACTIVE SOLAR JOURNEY</small></div><div class="top-actions"><button class="iconbtn" id="sound" aria-label="Toggle ambient sound">♫</button><button class="iconbtn" id="help">؟</button></div></div>
+<div class="hint" id="hint">برای چرخش لمس کن · برای زوم دو انگشت را باز و بسته کن</div>
+<div class="hud">
+ <div class="hudgroup"><button class="pillbtn" id="reset">نمای کلی</button><button class="pillbtn" id="pause">توقف حرکت</button><button class="pillbtn active" id="orbits">مدارها روشن</button></div>
+ <div class="hudgroup"><button class="pillbtn" id="saturn">SATURN MODE</button><button class="pillbtn" id="all">سیاره‌ها</button></div>
+</div>
+<aside class="panel" id="panel"><div class="panel-head"><div><div class="kicker">PLANETARY DATABASE</div><h2 id="pname">زمین</h2><div class="latin" id="platin">EARTH</div></div><button class="close" id="close">×</button></div>
+<div class="planet-art"><canvas id="planet-preview" width="300" height="300"></canvas></div>
+<div class="stats" id="stats"></div>
+<h3>ترکیب و ویژگی‌ها</h3><div class="composition" id="composition"></div>
+<h3>دانستنی‌ها</h3><ul id="facts"></ul>
+<button class="pillbtn active" style="width:100%;margin-top:14px" id="focus">تمرکز دوربین روی این جرم</button>
+</aside>
+<div id="intro"><div class="intro-inner"><div class="eyebrow">A JOURNEY THROUGH THE SOLAR SYSTEM</div><div class="intro-title">Beyond<br>Our Orbit</div><p class="intro-sub">از سکوت میان ستاره‌ها تا حلقه‌های شگفت‌انگیز زحل؛ منظومه شمسی را با یک سفر سه‌بعدی کشف کن.</p><button class="start" id="start">START EXPLORATION&nbsp; →</button><div class="loader"><i></i></div></div></div>
+<div id="message"><div class="letter"><div class="kicker">A MESSAGE FROM EARTH</div><h2>FOR YOU, BEYOND THE STARS</h2><p>«بین این همه سیاره و ستاره، یک نفر هست که دلم می‌خواد تمام جهانم رو باهاش شریک بشم.
+
+شاید فاصله ما به اندازه هزاران کیلومتر باشه، اما بعضی آدم‌ها حتی از دور هم نزدیک‌ترین نقطه جهان آدم می‌شن.
+
+این جهان کوچیک رو ساختم تا بتونیم حداقل برای چند دقیقه، با هم به دوردست‌ترین جاها سفر کنیم.
+
+از زمین تا زحل، از این منظومه تا بی‌نهایت...
+
+این سفر برای توئه، خانوم قشنگم.»</p><div class="heart">♥</div><label class="pillbtn" for="voice" style="display:inline-flex;align-items:center;justify-content:center;margin:10px 4px;cursor:pointer">افزودن / پخش پیام صوتی</label><input id="voice" type="file" accept="audio/*"><button class="pillbtn" id="closemsg">بازگشت به سفر</button></div></div>
+<div id="progress">در حال آماده‌سازی جهان سه‌بعدی…</div><div id="toast"></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x030711); scene.fog=new THREE.FogExp2(0x030711,.0021);
+const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,1800); camera.position.set(0,42,112);
+const renderer=new THREE.WebGLRenderer({canvas:$('space'),antialias:true,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.65)); renderer.setSize(innerWidth,innerHeight); renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.18;
+const controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.dampingFactor=.055; controls.minDistance=5; controls.maxDistance=260; controls.rotateSpeed=.48; controls.zoomSpeed=.8; controls.enablePan=true; controls.target.set(0,0,0);
+scene.add(new THREE.AmbientLight(0x7189b4,.48));
+const sunLight=new THREE.PointLight(0xffe6bd,3.8,700,1.35); scene.add(sunLight);
+const fill=new THREE.HemisphereLight(0x9bbdff,0x151321,.34);scene.add(fill);
+const loader=new THREE.TextureLoader(); loader.setCrossOrigin('anonymous');
+const textureBase='https://threejs.org/examples/textures/planets/';
+const textureFiles={Mercury:'mercury.jpg',Venus:'venus_surface.jpg',Earth:'earth_atmos_2048.jpg',Mars:'mars_1k_color.jpg',Jupiter:'jupiter.jpg',Saturn:'saturn.jpg',Uranus:'uranus.jpg',Neptune:'neptune.jpg',Moon:'moon_1024.jpg'};
+const data=[
+{key:'Mercury',fa:'عطارد',en:'MERCURY',r:.75,orbit:9,speed:.42,rot:.004,color:0x938f88,diam:'4,879 km',mass:'3.30 × 10²³ kg',dist:'57.9 میلیون km',year:'88 روز زمینی',day:'58.6 روز زمینی',temp:'167°C (میانگین)',moons:'۰',air:'تقریباً بدون جو؛ ردپایی بسیار رقیق از اکسیژن، سدیم و هیدروژن',facts:['نزدیک‌ترین سیاره به خورشید است.','با وجود نزدیکی به خورشید، سریع‌ترین سیاره در مدار نیست؛ عطارد سریع‌ترین گردش مداری را دارد.'],desc:'جهانی سنگی و پر از دهانه‌های برخوردی؛ اختلاف دمای شب و روز آن بسیار زیاد است.'},
+{key:'Venus',fa:'زهره',en:'VENUS',r:1.15,orbit:14,speed:.29,rot:-.001,color:0xd9ad70,diam:'12,104 km',mass:'4.87 × 10²⁴ kg',dist:'108.2 میلیون km',year:'225 روز زمینی',day:'243 روز زمینی',temp:'حدود 465°C',moons:'۰',air:'حدود 96.5٪ دی‌اکسید کربن و 3.5٪ نیتروژن؛ ابرهای اسید سولفوریک',facts:['داغ‌ترین سیاره منظومه شمسی است.','چرخش محوری آن وارونه و بسیار آهسته است.'],desc:'ابرهای ضخیم آن سطح را در نور مرئی می‌پوشانند؛ نمای سطحی در این مدل با نقشه‌های راداری/جایگزین نمایش داده می‌شود.'},
+{key:'Earth',fa:'زمین',en:'EARTH',r:1.25,orbit:20,speed:.21,rot:.012,color:0x4c8fc5,diam:'12,742 km',mass:'5.97 × 10²⁴ kg',dist:'149.6 میلیون km',year:'365.256 روز',day:'23 ساعت و 56 دقیقه',temp:'حدود 15°C',moons:'۱',air:'حدود 78٪ نیتروژن، 21٪ اکسیژن و حدود 1٪ گازهای دیگر',facts:['تنها جهان شناخته‌شده با حیات پایدار در سطح آن است.','اقیانوس‌ها حدود 71٪ سطح زمین را پوشانده‌اند.','میدان مغناطیسی زمین از جو در برابر بخشی از ذرات باردار خورشیدی محافظت می‌کند.'],desc:'ابرها، اقیانوس‌ها و قاره‌ها با نور روز و شب و هاله آبی جو نمایش داده می‌شوند.'},
+{key:'Mars',fa:'مریخ',en:'MARS',r:.92,orbit:27,speed:.17,rot:.011,color:0xb95e43,diam:'6,779 km',mass:'6.42 × 10²³ kg',dist:'227.9 میلیون km',year:'687 روز زمینی',day:'24 ساعت و 37 دقیقه',temp:'حدود ‎−65°C',moons:'۲',air:'حدود 95٪ دی‌اکسید کربن؛ نیتروژن و آرگون',facts:['آتشفشان المپوس مونز از بزرگ‌ترین آتشفشان‌های شناخته‌شده است.','در مریخ گردبادهای غباری و توفان‌های گسترده رخ می‌دهند.'],desc:'سطح سرخ‌رنگ، دشت‌های آتشفشانی، دره‌ها و کلاهک‌های قطبی یخی.'},
+{key:'Jupiter',fa:'مشتری',en:'JUPITER',r:4.15,orbit:39,speed:.092,rot:.026,color:0xc9a47d,diam:'139,820 km',mass:'1.90 × 10²⁷ kg',dist:'778.6 میلیون km',year:'11.86 سال زمینی',day:'حدود 9 ساعت و 56 دقیقه',temp:'حدود ‎−110°C (ابرها)',moons:'۱۰۱*',air:'هیدروژن و هلیوم؛ ابرهای آمونیاک و ترکیبات دیگر',facts:['لکه سرخ بزرگ یک توفان عظیم و دیرپاست.','مشتری جرمی بیش از دو برابر مجموع جرم بقیه سیاره‌ها دارد.'],desc:'غول گازی با نوارهای ابری و طوفان‌های بزرگ. اندازه‌ها و فاصله‌ها در صحنه نمایشی‌اند.'},
+{key:'Saturn',fa:'زحل',en:'SATURN',r:3.55,orbit:53,speed:.067,rot:.024,color:0xd8c49a,diam:'116,460 km',mass:'5.68 × 10²⁶ kg',dist:'1.43 میلیارد km',year:'29.45 سال زمینی',day:'حدود 10.7 ساعت',temp:'حدود ‎−140°C (ابرها)',moons:'۲۷۴*',air:'هیدروژن و هلیوم؛ ردپایی از متان و آمونیاک',facts:['حلقه‌های اصلی از ذرات یخ و سنگ تشکیل شده‌اند.','چگالی متوسط زحل از آب کمتر است.','تیتان، قمر بزرگ زحل، دریاچه‌ها و دریاهای هیدروکربنی دارد.'],desc:'حلقه‌های چندبخشی با شکاف کاسینی، سایه حلقه و قمر تیتان در این نمای نمایشی.'},
+{key:'Uranus',fa:'اورانوس',en:'URANUS',r:2.45,orbit:67,speed:.047,rot:-.017,color:0x8bcfd1,diam:'50,724 km',mass:'8.68 × 10²⁵ kg',dist:'2.87 میلیارد km',year:'84 سال زمینی',day:'حدود 17 ساعت و 14 دقیقه',temp:'حدود ‎−195°C',moons:'۲۸*',air:'هیدروژن، هلیوم و متان',facts:['محور چرخش آن حدود 98 درجه کج است؛ تقریباً به پهلو می‌چرخد.','جو بالایی آن از سردترین جوهای سیاره‌ای است.'],desc:'غول یخی با رنگ فیروزه‌ای و حلقه‌های باریک و کم‌نور.'},
+{key:'Neptune',fa:'نپتون',en:'NEPTUNE',r:2.35,orbit:80,speed:.038,rot:.018,color:0x315eae,diam:'49,244 km',mass:'1.02 × 10²⁶ kg',dist:'4.50 میلیارد km',year:'164.8 سال زمینی',day:'حدود 16 ساعت و 6 دقیقه',temp:'حدود ‎−200°C',moons:'۱۶*',air:'هیدروژن، هلیوم و متان',facts:['بادهای بسیار پرسرعتی در جو آن می‌وزند.','نپتون نخستین سیاره‌ای بود که با پیش‌بینی ریاضی کشف شد.'],desc:'غول یخی دوردست با جو آبی، ابرهای روشن و سامانه‌های توفانی.'}
+];
+const bodies={},orbitLines=[]; let selected=null,paused=false,showOrbits=true,started=false,clock=new THREE.Clock();
+function fallbackTexture(color,seed=1){const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');x.fillStyle='#'+color.toString(16).padStart(6,'0');x.fillRect(0,0,1024,512);for(let i=0;i<650;i++){let px=Math.random()*1024,py=Math.random()*512,rr=Math.random()*22+2;x.globalAlpha=Math.random()*.15;x.fillStyle=i%2?'#fff':'#160f0c';x.beginPath();x.ellipse(px,py,rr*2,rr,Math.random()*3,0,Math.PI*2);x.fill()}x.globalAlpha=1;return new THREE.CanvasTexture(c)}
+function loadTex(key){return new Promise(resolve=>{const file=textureFiles[key];if(!file)return resolve(null);loader.load(textureBase+file,t=>{t.colorSpace=THREE.SRGBColorSpace;resolve(t)},undefined,()=>resolve(null))})}
+function makeAtmosphere(parent,r,color,opacity){const g=new THREE.SphereGeometry(r*1.075,48,32);const m=new THREE.MeshBasicMaterial({color,transparent:true,opacity,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false});const a=new THREE.Mesh(g,m);parent.add(a);return a}
+function makeSaturnRing(parent,r){const group=new THREE.Group();const rings=[{a:1.22,b:1.48,c:0xb9a17c,o:.72},{a:1.5,b:1.78,c:0xe0d0ad,o:.86},{a:1.80,b:1.91,c:0x665c50,o:.55},{a:1.94,b:2.24,c:0xc9b58e,o:.7},{a:2.27,b:2.42,c:0x8e8067,o:.42}];rings.forEach((v,i)=>{const geo=new THREE.RingGeometry(r*v.a,r*v.b,180);const mat=new THREE.MeshStandardMaterial({color:v.c,side:THREE.DoubleSide,transparent:true,opacity:v.o,roughness:1,metalness:0});const mesh=new THREE.Mesh(geo,mat);mesh.rotation.x=Math.PI/2.16;mesh.rotation.y=.04;group.add(mesh)});parent.add(group);return group}
+function addOrbit(radius){const pts=[];for(let i=0;i<=256;i++){const a=i/256*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*radius,0,Math.sin(a)*radius))}const geo=new THREE.BufferGeometry().setFromPoints(pts);const line=new THREE.LineLoop(geo,new THREE.LineBasicMaterial({color:0x6685ad,transparent:true,opacity:.22}));scene.add(line);orbitLines.push(line);return line}
+function addStars(){const count=4500,positions=new Float32Array(count*3),sizes=new Float32Array(count);for(let i=0;i<count;i++){const rad=150+Math.random()*600,theta=Math.random()*Math.PI*2,phi=Math.acos(2*Math.random()-1);positions[i*3]=rad*Math.sin(phi)*Math.cos(theta);positions[i*3+1]=rad*Math.cos(phi);positions[i*3+2]=rad*Math.sin(phi)*Math.sin(theta);sizes[i]=Math.random()}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));const mat=new THREE.PointsMaterial({color:0xd8eaff,size:.75,sizeAttenuation:true,transparent:true,opacity:.85});scene.add(new THREE.Points(geo,mat))}
+function makeSun(){const g=new THREE.SphereGeometry(3.2,64,48);const m=new THREE.MeshBasicMaterial({color:0xffd18a});const sun=new THREE.Mesh(g,m);scene.add(sun);const glow=makeAtmosphere(sun,3.5,0xffa64d,.24);const spriteMat=new THREE.SpriteMaterial({map:glowTexture(),color:0xffb55e,transparent:true,opacity:.42,blending:THREE.AdditiveBlending,depthWrite:false});const sprite=new THREE.Sprite(spriteMat);sprite.scale.set(18,18,1);sun.add(sprite);return sun}
+function glowTexture(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,2,64,64,64);g.addColorStop(0,'rgba(255,230,170,1)');g.addColorStop(.2,'rgba(255,170,80,.5)');g.addColorStop(1,'rgba(255,120,40,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+async function build(){ $('progress').classList.add('show');addStars();makeSun();for(const d of data){const group=new THREE.Group();scene.add(group);const tex=await loadTex(d.key);const material=new THREE.MeshStandardMaterial({map:tex||fallbackTexture(d.color),color:tex?0xffffff:d.color,roughness:.92,metalness:0});const mesh=new THREE.Mesh(new THREE.SphereGeometry(d.r,64,48),material);mesh.rotation.z=d.key==='Uranus'?1.68:0;group.add(mesh);if(d.key==='Earth'){makeAtmosphere(group,d.r,0x4c9fff,.13);const cloud=new THREE.Mesh(new THREE.SphereGeometry(d.r*1.012,48,32),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.12,wireframe:false}));group.add(cloud);bodies[d.key]={group,mesh,cloud,orbit:addOrbit(d.orbit),data:d,angle:Math.random()*6.28};const moonGroup=new THREE.Group();group.add(moonGroup);const moon=new THREE.Mesh(new THREE.SphereGeometry(.32,32,24),new THREE.MeshStandardMaterial({map:await loadTex('Moon')||fallbackTexture(0x999999)}));moon.position.set(3.2,0,0);moonGroup.add(moon);bodies.Moon={group:moonGroup,mesh:moon,data:{key:'Moon',fa:'ماه',en:'MOON',diam:'3,475 km',mass:'7.35 × 10²² kg',dist:'384,400 km از زمین',year:'27.3 روز',day:'27.3 روز',temp:'حدود ‎−20°C (میانگین سطحی متغیر)',moons:'۰',air:'اگزوسفر بسیار رقیق',facts:['همیشه تقریباً یک سمت ماه رو به زمین است.','فازهای ماه از هندسه نور خورشید و دید ما ناشی می‌شوند.'],desc:'قمر طبیعی زمین.'}};continue}
+if(d.key==='Saturn'){bodies[d.key]={group,mesh,ring:makeSaturnRing(group,d.r),orbit:addOrbit(d.orbit),data:d,angle:Math.random()*6.28};const titanG=new THREE.Group();group.add(titanG);const titan=new THREE.Mesh(new THREE.SphereGeometry(.48,32,24),new THREE.MeshStandardMaterial({color:0xc68d4e,roughness:1}));titan.position.set(6.7,0,0);titanG.add(titan);bodies.Titan={group:titanG,mesh:titan,data:{key:'Titan',fa:'تیتان',en:'TITAN',diam:'5,150 km',mass:'1.35 × 10²³ kg',dist:'حدود 1.22 میلیون km از زحل',year:'حدود 15.9 روز',day:'حدود 15.9 روز',temp:'حدود ‎−179°C',moons:'۰',air:'نیتروژن با متان',facts:['جو متراکم دارد.','دریاچه‌ها و باران‌های متان و اتان در آن وجود دارند.'],desc:'بزرگ‌ترین قمر زحل و یکی از مقصدهای مهم پژوهش‌های سیاره‌ای.'}};continue}
+bodies[d.key]={group,mesh,orbit:addOrbit(d.orbit),data:d,angle:Math.random()*6.28};if(d.key==='Jupiter'){makeAtmosphere(group,d.r,0xe6b78a,.045)}}
+$('progress').classList.remove('show');}
+const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
+function selectBody(key){const b=bodies[key];if(!b)return;selected=key;const d=b.data;$('pname').textContent=d.fa;$('platin').textContent=d.en;$('composition').textContent=d.air||'';$('facts').innerHTML=(d.facts||[]).map(x=>'<li>'+x+'</li>').join('');const stats=[['قطر',d.diam],['جرم',d.mass],['فاصله متوسط',d.dist],['سال سیاره‌ای',d.year],['طول شبانه‌روز',d.day],['دمای تقریبی',d.temp],['قمرهای شناخته‌شده',d.moons],['نوع جرم','سیاره / قمر']];$('stats').innerHTML=stats.map(s=>`<div class="stat"><span>${s[0]}</span><b>${s[1]}</b></div>`).join('');drawPreview(b);$('panel').classList.add('open');focusBody(key);if(key==='Saturn'){$('message').classList.add('show')} }
+function drawPreview(b){const c=$('planet-preview'),ctx=c.getContext('2d');ctx.clearRect(0,0,300,300);const g=ctx.createRadialGradient(125,110,8,150,150,125);g.addColorStop(0,'#'+(b.data.color||0xbca77d).toString(16).padStart(6,'0'));g.addColorStop(.8,'#18263a');g.addColorStop(1,'#060b15');ctx.fillStyle=g;ctx.beginPath();ctx.arc(150,150,95,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#8ccfff33';ctx.lineWidth=2;ctx.stroke()}
+function focusBody(key){const b=bodies[key];if(!b)return;const pos=new THREE.Vector3();b.group.getWorldPosition(pos);const dist=key==='Saturn'?24:key==='Jupiter'?25:key==='Sun'?20:Math.max(7,b.data.r*5.5);const dir=new THREE.Vector3(1,.48,1).normalize();const target=pos.clone().add(dir.multiplyScalar(dist));animateCamera(target,pos)}
+let camAnim=null;function animateCamera(pos,target){camAnim={from:camera.position.clone(),to:pos.clone(),tf:controls.target.clone(),tt:target.clone(),t:0}}
+function openToast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2400)}
+renderer.domElement.addEventListener('pointerup',e=>{if(!started)return;const rect=renderer.domElement.getBoundingClientRect();pointer.x=(e.clientX-rect.left)/rect.width*2-1;pointer.y=-(e.clientY-rect.top)/rect.height*2+1;raycaster.setFromCamera(pointer,camera);const meshes=Object.values(bodies).map(b=>b.mesh);const hit=raycaster.intersectObjects(meshes,false)[0];if(hit){const key=Object.keys(bodies).find(k=>bodies[k].mesh===hit.object);if(key)selectBody(key)}});
+$('start').onclick=()=>{$('intro').style.opacity='0';$('intro').style.transition='opacity 1s';setTimeout(()=>$('intro').style.display='none',1000);started=true;animateCamera(new THREE.Vector3(0,35,102),new THREE.Vector3(0,0,0));};
+$('close').onclick=()=>$('panel').classList.remove('open');$('focus').onclick=()=>selected&&focusBody(selected);
+$('reset').onclick=()=>{selected=null;$('panel').classList.remove('open');animateCamera(new THREE.Vector3(0,42,112),new THREE.Vector3(0,0,0));};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'ادامه حرکت':'توقف حرکت';$('pause').classList.toggle('active',paused)};
+$('orbits').onclick=()=>{showOrbits=!showOrbits;orbitLines.forEach(x=>x.visible=showOrbits);$('orbits').textContent=showOrbits?'مدارها روشن':'مدارها خاموش';$('orbits').classList.toggle('active',showOrbits)};
+$('saturn').onclick=()=>{selectBody('Saturn');$('message').classList.add('show')};
+$('all').onclick=()=>{const keys=data.map(d=>d.key);openToast('برای انتخاب، روی هر سیاره لمس کن');};
+$('closemsg').onclick=()=>$('message').classList.remove('show');
+$('help').onclick=()=>openToast('لمس سیاره: اطلاعات · کشیدن: چرخش · دو انگشت: زوم');
+$('voice').onchange=e=>{const f=e.target.files[0];if(!f)return;const old=document.getElementById('voice-player');if(old)old.remove();const a=document.createElement('audio');a.id='voice-player';a.controls=true;a.src=URL.createObjectURL(f);a.style.width='100%';a.style.marginTop='8px';document.querySelector('.letter').appendChild(a);};
+let audioCtx=null,osc=null; $('sound').onclick=()=>{try{if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();o.type='sine';o.frequency.value=55;filter.type='lowpass';filter.frequency.value=180;gain.gain.value=.018;o.connect(filter).connect(gain).connect(audioCtx.destination);o.start();osc=gain;$('sound').classList.add('active');}else if(audioCtx.state==='running'){audioCtx.suspend();$('sound').classList.remove('active')}else{audioCtx.resume();$('sound').classList.add('active')}}catch(e){openToast('پخش صدای محیط در این مرورگر در دسترس نیست')}}; 
+await build();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(!paused){for(const [key,b] of Object.entries(bodies)){if(b.data&&b.data.orbit){b.angle+=b.data.speed*dt*.22;b.group.position.set(Math.cos(b.angle)*b.data.orbit,0,Math.sin(b.angle)*b.data.orbit)}if(b.mesh)b.mesh.rotation.y+=key==='Moon'?.003:(b.data.rot||.005);if(b.cloud)b.cloud.rotation.y+=.0006;if(b.ring)b.ring.rotation.y+=.00008;}if(bodies.Moon){bodies.Moon.group.rotation.y+=.003}}
+if(camAnim){camAnim.t=Math.min(1,camAnim.t+dt*.75);const t=1-Math.pow(1-camAnim.t,3);camera.position.lerpVectors(camAnim.from,camAnim.to,t);controls.target.lerpVectors(camAnim.tf,camAnim.tt,t);if(camAnim.t>=1)camAnim=null}
+controls.update();renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
